@@ -75,8 +75,7 @@ void addstudent(sqlite3 *db)
     cin.ignore();
     getline(cin, name, '\n');
     cout << "Enter Roll Number > ";
-    cin.ignore();
-    getline(cin, rollno, '\n');
+    getline(cin, rollno, '\n'); // getline already consumed the newline; ignoring again dropped a character
     const string stmnt = "INSERT INTO student (name, roll_no) VALUES ('" + name + "','" + rollno + "');";
     runsql(db, stmnt.c_str());
     return;
@@ -144,10 +143,22 @@ void displaymenu(sqlite3 *db)
     {
         cout << menu << endl
              << "Your Choice > ";
-        cin >> choice;
+        if (!(cin >> choice))
+        {
+            if (cin.eof())
+                break; // end of input (Ctrl-D or piped input): exit instead of looping forever
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Please enter a number from 1 to 6\n"
+                 << endl;
+            continue;
+        }
         if (choice > 6 || choice < 1)
+        {
             cout << "Wrong Choice\n"
                  << endl;
+            continue;
+        }
         if (choice == 6)
             break;
         runchoice(choice, db);
